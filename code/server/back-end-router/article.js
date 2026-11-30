@@ -70,6 +70,10 @@ router.post([`/${base}/:id`, `/${base}/add`], upload.single("image"), async (req
     let options = {
         body: buildPayload(req.body, req.file),
     };
+    if (!req.file) {
+        options.headers = { "Content-Type": "application/json" };
+    }
+
 
     let url = '';
 
