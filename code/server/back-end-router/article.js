@@ -100,11 +100,12 @@ router.post([`/${base}/:id`, `/${base}/add`], upload.single("image"), async (req
 
     if (response.ok && responseAuthors.ok) {
         ressource = data;
+        req.flash("success", isEdit ? "Article mis à jour" : "Article créé");
     } else if (!response.ok) {
         listErrors = data.list_errors; 
     } else {
         listErrors = listAuthorsData.list_errors; 
-    }
+    } 
 
     if (listErrors.length || isEdit) {
         res.render("pages/back-end/articles/add-edit.njk", {
@@ -119,3 +120,4 @@ router.post([`/${base}/:id`, `/${base}/add`], upload.single("image"), async (req
 });
 
 export default router;
+
