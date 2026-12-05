@@ -1,0 +1,52 @@
+{% extends "layouts/front-end/base.njk" %}
+
+{% block title %}Contact{% endblock %}
+
+{% block main %}
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-4">Plus d'infos sur la formation ?<br>Contactez-nous !</h1>
+        <p class="mb-12 leading-snug">
+            <strong>La formation s'ouvre à tous les bacheliers,</strong> pour rappel. Avoir des connaissances en programmation, design ou encore audiovisuel n'est pas obligatoire mais reste un bon atout, car il faut aimer la curiosité dans cette formation pluridisciplinaire.
+            <strong>Il est également possible de faire la formation après une reprise d'études ou une réorientation.</strong>
+        </p>
+
+        <h2 class="text-3xl font-bold mb-4">Nous contacter en ligne</h2>
+        <form id="contact-form" class="flex flex-col gap-6 max-w-xl" novalidate>
+            <div>
+                <label class="block font-bold mb-1" for="firstname">Prénom</label>
+                <input class="w-full border border-gray-500 rounded p-3" type="text" id="firstname" name="firstname" autocomplete="given-name" required>
+            </div>
+            <div>
+                <label class="block font-bold mb-1" for="lastname">Nom de famille</label>
+                <input class="w-full border border-gray-500 rounded p-3" type="text" id="lastname" name="lastname" autocomplete="family-name" required>
+            </div>
+            <div>
+                <label class="block font-bold mb-1" for="email">Adresse e-mail</label>
+                <input class="w-full border border-gray-500 rounded p-3" type="email" id="email" name="email" autocomplete="email" required>
+            </div>
+            <div>
+                <label class="block font-bold mb-1" for="message">Message</label>
+                <textarea class="w-full border border-gray-500 rounded p-3" id="message" name="message" rows="8" required></textarea>
+            </div>
+            <fieldset>
+                <legend class="font-bold mb-1">Je suis</legend>
+                <div class="flex flex-wrap gap-4">
+                    <label class="flex items-center gap-2"><input class="rounded-full" type="radio" name="identity" value="none" checked> Je ne souhaite pas le préciser</label>
+                    <label class="flex items-center gap-2"><input class="rounded-full" type="radio" name="identity" value="student"> Étudiant / Étudiante</label>
+                    <label class="flex items-center gap-2"><input class="rounded-full" type="radio" name="identity" value="parent"> Parent</label>
+                    <label class="flex items-center gap-2"><input class="rounded-full" type="radio" name="identity" value="other"> Autre</label>
+                </div>
+            </fieldset>
+            <p id="contact-status" class="font-bold whitespace-pre-line" role="status"></p>
+            <button class="bg-blue-700 hocus:bg-blue-900 text-white font-bold text-xl uppercase rounded p-4 cursor-pointer" type="submit">Envoyer</button>
+        </form>
+
+        <h2 class="text-3xl font-bold mt-12 mb-4">Nous contacter par courrier</h2>
+        <address class="not-italic leading-snug">
+            IUT de Cergy-Pontoise,<br>
+            Département Métiers du Multimédia et de l'Internet (MMI)<br>
+            34 Bis Boulevard Henri Bergson<br>
+            95200 Sarcelles
+        </address>
+    </div>
+{% endblock %}

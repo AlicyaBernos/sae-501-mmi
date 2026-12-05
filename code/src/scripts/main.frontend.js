@@ -6,6 +6,8 @@ import "/src/styles/scroll-shadow.css";
 
 import "./store-scroll-position.utils";
 
+import "./front-end/contact";
+
 if (process.env.NODE_ENV === "development") {
     await import("./profiler-bar");
     await import("./vite.error-overlay");
