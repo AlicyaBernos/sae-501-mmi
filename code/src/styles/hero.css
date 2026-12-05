@@ -107,6 +107,10 @@
     &.bleu {
         background-color: var(--bubble-blue);
     }
+
+    &.jaune {
+        background-color: #FFE700;
+    }
 }
 
 .bulle-icone-bordure {
@@ -153,5 +157,9 @@
 
     &.bleu {
         background-color: oklch(from var(--bubble-blue) calc(l * .55) c h);
+    }
+
+    &.jaune {
+        background-color: #EE8F00;
     }
 }

@@ -5,7 +5,9 @@ import parseManifest from "#server/utils/parse-manifest.js";
 
 const router = express.Router();
 
-router.use(async (_req, res, next) => {
+router.use(async (req, res, next) => {
+    res.locals.current_path = req.path.replace(".html", "");
+
     const originalRender = res.render;
     res.render = async function (view, local, callback) {
         const manifest = {
@@ -28,6 +30,7 @@ router.get("/", routeName("homepage"), async (req, res) => {
 
     res.render("pages/front-end/index.njk", {
         list_articles: result.data,
+        bubble_color: "rose",
     });
 });
 
@@ -40,12 +43,14 @@ router.get("/a-propos(.html)?", routeName("about"), async (_req, res) => {
 
     res.render("pages/front-end/about.njk", {
         list_saes: result.data,
+        bubble_color: "bleu",
     });
 });
 
-
 router.get("/contact(.html)?", routeName("contact"), async (_req, res) => {
-    res.render("pages/front-end/contact.njk");
+    res.render("pages/front-end/contact.njk", {
+        bubble_color: "jaune",
+    });
 });
 
 export default router;

@@ -1,8 +1,17 @@
 <nav class="max-w-[1200px] mx-auto" role="navigation" aria-label="Menu principal">
     <ul data-navigation="front-end" class="horizontal-scroll-shadow flex md:justify-end gap-x-10 overflow-x-auto sm:mr-0 mt-10 before:-mt-0.5! before:pt-0! after:-mt-0.5! after:pt-0!">
+        {% set underline_colors = {
+            "rose": "decoration-[var(--bubble-pink)]",
+            "rouge": "decoration-[var(--bubble-red)]",
+            "bleu": "decoration-[var(--bubble-blue)]",
+            "vert": "decoration-[var(--bubble-blue-green)]",
+            "orange": "decoration-[var(--bubble-orange)]",
+            "jaune": "decoration-[#EE8F00]"
+        } %}
         {% for menu_item in menu %}
             <li class="{{ 'supports-animation-timeline:-ml-9' if loop.first else ''}}{{ 'supports-animation-timeline:-mr-9' if loop.last else ''}}">
-                <a class="block whitespace-nowrap text-lg hocus:text-pink-600" href="{{ menu_item.link }}">{{ menu_item.name }}</a>
+                {% set is_current = (menu_item.link | replace(".html", "")) == current_path %}
+                <a class="block whitespace-nowrap text-lg pb-2 underline-offset-8 decoration-4 hocus:underline {{ underline_colors[bubble_color or 'rouge'] }} {{ 'font-bold underline' if is_current }}" href="{{ menu_item.link }}" {% if is_current %}aria-current="page"{% endif %}>{{ menu_item.name }}</a>
             </li>
         {% endfor %}
     </ul>

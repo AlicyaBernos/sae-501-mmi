@@ -30,15 +30,16 @@
             </div>
             <fieldset>
                 <legend class="font-bold mb-1">Je suis</legend>
+                {% set radio_class = "appearance-none size-6 rounded-full border border-gray-500 bg-white text-[#0037CF] cursor-pointer checked:bg-none checked:bg-[#0037CF] checked:border-gray-500 checked:hover:border-gray-500 checked:focus:border-gray-500 checked:shadow-[inset_0_0_0_3.5px_white] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0037CF]" %}
                 <div class="flex flex-wrap gap-4">
-                    <label class="flex items-center gap-2"><input class="rounded-full" type="radio" name="identity" value="none" checked> Je ne souhaite pas le préciser</label>
-                    <label class="flex items-center gap-2"><input class="rounded-full" type="radio" name="identity" value="student"> Étudiant / Étudiante</label>
-                    <label class="flex items-center gap-2"><input class="rounded-full" type="radio" name="identity" value="parent"> Parent</label>
-                    <label class="flex items-center gap-2"><input class="rounded-full" type="radio" name="identity" value="other"> Autre</label>
+                    <label class="flex items-center gap-2"><input class="{{ radio_class }}" type="radio" name="identity" value="none" checked> Je ne souhaite pas le préciser</label>
+                    <label class="flex items-center gap-2"><input class="{{ radio_class }}" type="radio" name="identity" value="student"> Étudiant / Étudiante</label>
+                    <label class="flex items-center gap-2"><input class="{{ radio_class }}" type="radio" name="identity" value="parent"> Parent</label>
+                    <label class="flex items-center gap-2"><input class="{{ radio_class }}" type="radio" name="identity" value="other"> Autre</label>
                 </div>
             </fieldset>
             <p id="contact-status" class="font-bold whitespace-pre-line" role="status"></p>
-            <button class="bg-blue-700 hocus:bg-blue-900 text-white font-bold text-xl uppercase rounded p-4 cursor-pointer" type="submit">Envoyer</button>
+            <button class="bg-[#1453FF] hocus:bg-blue-900 text-white font-bold text-xl uppercase rounded p-4 cursor-pointer" type="submit">Envoyer</button>
         </form>
 
         <h2 class="text-3xl font-bold mt-12 mb-4">Nous contacter par courrier</h2>
