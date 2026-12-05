@@ -64,6 +64,3 @@ router.get(`/${base}/:id`, async (req, res) => {
 });
 
 export default router;
-
-
- 

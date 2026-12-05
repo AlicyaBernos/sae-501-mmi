@@ -43,4 +43,10 @@ router.get("/a-propos(.html)?", routeName("about"), async (_req, res) => {
     });
 });
 
+
+router.get("/contact(.html)?", routeName("contact"), async (_req, res) => {
+    res.render("pages/front-end/contact.njk");
+});
+
 export default router;
+
