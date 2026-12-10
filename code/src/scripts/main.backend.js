@@ -12,6 +12,8 @@ import "./back-end/drag-n-drop-upload.js";
 import "./back-end/close-modal.js";
 import "./back-end/preview-modal.js";
 import "./back-end/display-pagination-shortcut.js";
+import "./back-end/pagination-select.js";
+import "./back-end/author-form.js";
 import "./back-end/tooltip-manager.js";
 import "./back-end/breadcrumb-modal.js";
 import "./back-end/flash-message.js";

@@ -17,10 +17,10 @@ const displayDeleteItemModal = (e) => {
 };
 
 modal.addEventListener("toggle", (e) => {
-    if (e.newState === "open") {
+    if (e.newState === "open" && e.source?.dataset.modalId === tplId) {
         displayDeleteItemModal(e);
     }
-})
+});
 
 delegateEventHandler(modal, "click", "[data-delete-item]", async (e) => {
     if (!modal.open || e.currentTarget.dataset.modal !== tplId) {
@@ -32,11 +32,15 @@ delegateEventHandler(modal, "click", "[data-delete-item]", async (e) => {
     const errorMessageModal = modal.querySelector("[data-error-modal]");
 
     try {
-        const deleteUrl = e.target.dataset.deleteItem;
-        await fetch(deleteUrl, { method: "DELETE" });
+        const deleteUrl = e.target.closest("[data-delete-item]").dataset.deleteItem;
+        const response = await fetch(deleteUrl, { method: "DELETE" });
+        if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.list_errors?.join(" — ") || data.error || "Suppression impossible");
+        }
         window.location.reload();
     } catch (error) {
-        errorMessageModal.textContent = error.response?.data?.error || "Erreur";
+        errorMessageModal.textContent = error.message;
         errorMessageModal.classList.remove("hidden");
         modal.removeAttribute("inert");
     }

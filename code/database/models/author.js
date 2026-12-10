@@ -1,29 +1,8 @@
 import mongoose, { Schema } from "mongoose";
-import * as z from "zod";
-
-import { errorRequiredMessage } from "#database/error-messages.js";
+import { defaultAuthorColor, authorColorPattern } from "../../utils/author-schema.js";
+export { AuthorZodSchema } from "../../utils/author-schema.js";
 
 import Article from "./article.js";
-
-const defaultColor = "#ff0000";
-
-export const AuthorZodSchema = z.object({
-    lastname: z
-        .string({
-            error: errorRequiredMessage("un nom de famille"),
-        })
-        .trim()
-        .min(1, { error: errorRequiredMessage("un nom de famille") }),
-    firstname: z
-        .string({ error: errorRequiredMessage("un prénom") })
-        .trim()
-        .min(1, { error: errorRequiredMessage("un prénom") }),
-    email: z.email({ error: "Veuillez mettre un email valide" }).trim(),
-    image: z.string({ error: "Image obligatoire" }).trim().min(1, { error: "Image obligatoire" }),
-    bio: z
-        .string()
-        .max(300, 'Le champ "bio" ne peut pas dépasser 300 caractères'),
-});
 
 const authorSchema = new Schema({
     lastname: {
@@ -43,7 +22,9 @@ const authorSchema = new Schema({
     },
     color: {
         type: String,
-        default: defaultColor,
+        default: defaultAuthorColor,
+        trim: true,
+        match: authorColorPattern,
     },
     list_articles: [
         {
@@ -51,27 +32,6 @@ const authorSchema = new Schema({
             ref: "Article",
         },
     ],
-});
-
-const HEX_COLOR_REGEX = /^#([0-9]{6}|[0-9]{3}|[0-9]{8}|[0-9]{4})$/i;
-authorSchema.pre("save", function (next) {
-    this.color = this.color.trim();
-    if (!HEX_COLOR_REGEX.test(this.color)) {
-        this.color = defaultColor;
-    }
-
-    next();
-});
-
-authorSchema.pre("findOneAndUpdate", function (next) {
-    try {
-        this._update.color = this._update.color.trim();
-        if (!HEX_COLOR_REGEX.test(this.color)) {
-            this._update.color = defaultColor;
-        }
-    } catch {}
-
-    next();
 });
 
 authorSchema.pre(
@@ -84,7 +44,9 @@ authorSchema.pre(
                 { author: this.getQuery()._id },
                 { author: null }
             );
-        } catch {}
+        } catch (error) {
+            return next(error);
+        }
 
         next();
     }

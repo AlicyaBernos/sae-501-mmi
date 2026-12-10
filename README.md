@@ -554,6 +554,12 @@ D'ailleurs, vous y trouverez quelques problèmes car ils ont été laissés volo
 
 ## Notes et astuces
 
+- Administration des auteurs : la liste est accessible via `/admin/auteurs` (avec le suffixe admin configuré, le cas échéant), l'ajout via `/admin/auteurs/add` et l'édition via `/admin/auteurs/:id`.
+  - La validation Zod est partagée entre le formulaire et l'API dans `code/utils/author-schema.js`. Une photo est obligatoire ; elle est conservée lorsqu'une modification ne fournit pas de nouvelle image.
+  - La suppression d'un auteur conserve ses articles et retire leur association à cet auteur.
+  - La liste déroulante de pagination conserve les paramètres de recherche lors d'un changement de page.
+  - Depuis `code/`, exécuter `node --test tests/author.test.js tests/author-api.test.js tests/pagination.test.js` après installation des dépendances. Les tests API utilisent des modèles simulés, sans connexion MongoDB. Le test de pagination seul ne nécessite pas les dépendances npm.
+
 - [Accéder au document dédié aux astuces](./ASTUCES.md)
 
 ## FAQ - Foire Aux Questions

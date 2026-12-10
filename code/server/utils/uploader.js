@@ -26,7 +26,7 @@ const uploadImage = async (image, upload_dir) => {
     const listErrors = [];
     const error = imageValidator(image);
 
-    if (Object.keys(error) > 0) {
+    if (Object.keys(error).length > 0) {
         listErrors.push(error.message);
     } else {
         if (!existsSync(upload_dir)) {
@@ -38,7 +38,8 @@ const uploadImage = async (image, upload_dir) => {
         try {
             await fs.copyFile(tempPath, targetPath);
         } catch (err) {
-            listErrors.push(err);
+            console.error("Impossible de copier l’image uploadée", err);
+            listErrors.push("Impossible de sauvegarder l’image");
         }
     }
     return {

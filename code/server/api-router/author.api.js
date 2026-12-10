@@ -1,15 +1,27 @@
 import express from "express";
-import fs from "fs";
+import fs from "node:fs/promises";
 import mongoose from "mongoose";
 import { ZodError } from "zod";
 
 import Author, { AuthorZodSchema } from "#models/author.js";
-import upload, { uploadImage, deleteUpload } from "#server/utils/uploader.js";
+import upload, { uploadImage } from "#server/utils/uploader.js";
 import { mapZodErrors } from "#database/error-messages.js";
 
 const router = express.Router();
 
 const base = "authors";
+
+const removeImage = async (targetPath) => {
+    if (!targetPath) return [];
+    try {
+        await fs.unlink(targetPath);
+        return [];
+    } catch (error) {
+        if (error.code === "ENOENT") return [];
+        console.error("Impossible de supprimer une image d’auteur", error);
+        return ["Impossible de supprimer le fichier image"];
+    }
+};
 
 /**
  * @openapi
@@ -331,18 +343,19 @@ router.post(`/${base}`, upload.single("image"), async (req, res) => {
 
         return res.status(201).json(ressource);
     } catch (error) {
-        if (error instanceof ZodError) {
-            listErrors.push(...mapZodErrors(error.issues));
-        }
+        const isValidationError = error instanceof ZodError;
+        listErrors = isValidationError
+            ? mapZodErrors(error.issues)
+            : [{ message: "Impossible de créer l’auteur" }];
+        if (!isValidationError) console.error("Création d’auteur impossible", error);
 
-        return res.status(400).json({
+        return res.status(isValidationError ? 400 : 500).json({
             list_errors: [
-                ...(
-                    listErrors || [{ message: "Quelque chose s'est mal passé" }]
-                ).map((val) => val.message),
-                ...deleteUpload(targetPath),
+                ...listErrors.map((val) => val.message),
+                ...await removeImage(targetPath),
             ],
             error_fields: listErrors.map((val) => val.field),
+            ressource: req.body,
         });
     }
 });
@@ -418,11 +431,22 @@ router.put(
             imagePayload = { image: imageName };
         }
 
-        let oldRessource = {};
+        let oldRessource;
         try {
             oldRessource = await Author.findById(req.params.id).lean();
-        } catch (_error) {
-            oldRessource = {};
+        } catch (error) {
+            console.error("Lecture d’auteur impossible avant modification", error);
+            return res.status(500).json({
+                list_errors: ["Impossible de lire l’auteur", ...await removeImage(targetPath)],
+                ressource: req.body,
+            });
+        }
+
+        if (!oldRessource) {
+            return res.status(404).json({
+                list_errors: [`L'auteur "${req.params.id}" n'existe pas`, ...await removeImage(targetPath)],
+                ressource: req.body,
+            });
         }
 
         if (listErrors.length) {
@@ -434,7 +458,9 @@ router.put(
 
         try {
             const payloadValidated = AuthorZodSchema.parse({
+                ...oldRessource,
                 ...req.body,
+                ...(req.body.delete_file_image ? { image: "" } : {}),
                 ...imagePayload,
             });
             const ressource = await Author.findOneAndUpdate(
@@ -447,24 +473,35 @@ router.put(
                 throw new mongoose.Error.DocumentNotFoundError();
             }
 
+            const cleanupErrors = targetPath && oldRessource.image !== ressource.image
+                ? await removeImage(`${res.locals.upload_path}${oldRessource.image}`)
+                : [];
+            if (cleanupErrors.length) {
+                return res.status(500).json({
+                    list_errors: ["L’auteur a été mis à jour, mais son ancienne image n’a pas pu être supprimée"],
+                    ressource,
+                });
+            }
             return res.status(200).json(ressource);
         } catch (error) {
             if (error instanceof mongoose.Error.DocumentNotFoundError) {
                 return res.status(404).json({
-                    list_errors: [`L'auteur "${req.params.id}" n'existe pas`],
+                    list_errors: [`L'auteur "${req.params.id}" n'existe pas`, ...await removeImage(targetPath)],
+                    ressource: { ...oldRessource, ...req.body },
                 });
             } else {
-                listErrors.push(...deleteUpload(targetPath));
+                listErrors.push(...(await removeImage(targetPath)).map(message => ({ message })));
                 if (error instanceof ZodError) {
                     listErrors.push(...mapZodErrors(error.issues));
                 } else if (error instanceof mongoose.Error.CastError) {
                     listErrors.push({ message: "Élément non trouvé" });
                 } else {
+                    console.error("Modification d’auteur impossible", error);
                     listErrors.push({ message: "Il y a eu un problème" });
                 }
             }
             
-            return res.status(400).json({
+            return res.status(error instanceof ZodError || error instanceof mongoose.Error.CastError ? 400 : 500).json({
                 list_errors: listErrors.map((val) => val.message),
                 error_fields: listErrors.map((val) => val.field),
                 ressource: { ...oldRessource, ...req.body },
@@ -516,7 +553,12 @@ router.delete(`/${base}/:id([a-f0-9]{24})`, async (req, res) => {
 
         if (ressource?.image) {
             const targetPath = `${res.locals.upload_path}${ressource.image}`;
-            fs.unlink(targetPath, () => {});
+            const cleanupErrors = await removeImage(targetPath);
+            if (cleanupErrors.length) {
+                return res.status(500).json({
+                    list_errors: ["L’auteur a été supprimé, mais son image n’a pas pu être supprimée"],
+                });
+            }
         }
 
         if (ressource) {
@@ -526,9 +568,10 @@ router.delete(`/${base}/:id([a-f0-9]{24})`, async (req, res) => {
         return res.status(404).json({
             list_errors: [`L'auteur "${req.params.id}" n'existe pas`],
         });
-    } catch (_error) {
-        return res.status(400).json({
-            error: "Quelque chose s'est mal passé, veuillez recommencer",
+    } catch (error) {
+        console.error("Suppression d’auteur impossible", error);
+        return res.status(500).json({
+            list_errors: ["Impossible de supprimer l’auteur, veuillez recommencer"],
         });
     }
 });

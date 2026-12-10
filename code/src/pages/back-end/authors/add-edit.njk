@@ -1,0 +1,66 @@
+{% extends "layouts/back-end/base.njk" %}
+{% set active_menu_item = "authors" %}
+{% set error_fields = error_fields or [] %}
+{% import "components/back-end/input-file.njk" as input_file with context %}
+
+{% block title %}{% if is_edit %}Modifier {{ author.firstname }} {{ author.lastname }}{% else %}Ajouter un auteur{% endif %}{% endblock %}
+{% block head_tags %}
+    <link rel="icon" type="image/svg+xml" href="/images/wrench-screwdiver-favicon.svg">
+{% endblock %}
+
+{% block main %}
+    <div class="bg-white rounded-2xl shadow-md pb-6">
+        <header class="p-6">
+            {% include "components/back-end/breadcrumb.njk" %}
+            <h2 class="text-3xl sm:text-4xl break-words">{% if is_edit %}Modifier un auteur{% else %}Ajouter un auteur{% endif %}</h2>
+            <p>Les champs marqués d’un astérisque (*) sont obligatoires.</p>
+        </header>
+        <div class="px-6">
+            {% if list_errors.length %}
+                <div role="alert" class="bg-red-100 text-red-800 rounded-lg p-3 mb-4">
+                    <p class="font-bold">L’auteur n’a pas été enregistré :</p>
+                    <ul class="list-disc pl-5">
+                        {% for error in list_errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+            <form method="post" action="" enctype="multipart/form-data" data-form data-author-form data-author-image="{{ author.image or '' }}">
+                <div hidden role="alert" tabindex="-1" data-author-errors class="bg-red-100 text-red-800 rounded-lg p-3 mb-4"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <label class="block">
+                        <span class="font-bold">Prénom *</span>
+                        <input type="text" name="firstname" autocomplete="given-name" required value="{{ author.firstname }}" aria-invalid="{{ 'true' if 'firstname' in error_fields else 'false' }}" class="block w-full rounded-md border border-slate-400 p-3">
+                    </label>
+                    <label class="block">
+                        <span class="font-bold">Nom *</span>
+                        <input type="text" name="lastname" autocomplete="family-name" required value="{{ author.lastname }}" aria-invalid="{{ 'true' if 'lastname' in error_fields else 'false' }}" class="block w-full rounded-md border border-slate-400 p-3">
+                    </label>
+                </div>
+                <label class="block mb-4">
+                    <span class="font-bold">Adresse e-mail *</span>
+                    <input type="email" name="email" autocomplete="email" required value="{{ author.email }}" aria-invalid="{{ 'true' if 'email' in error_fields else 'false' }}" class="block w-full rounded-md border border-slate-400 p-3">
+                </label>
+                <label class="block mb-4">
+                    <span class="font-bold">Biographie</span>
+                    <textarea name="bio" rows="5" maxlength="300" aria-describedby="bio-help" aria-invalid="{{ 'true' if 'bio' in error_fields else 'false' }}" class="block w-full rounded-md border border-slate-400 p-3">{{ author.bio }}</textarea>
+                    <span id="bio-help" class="text-sm">300 caractères maximum.</span>
+                </label>
+                <label class="block mb-4">
+                    <span class="font-bold">Couleur de l’auteur *</span>
+                    <input type="text" name="color" required pattern="#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})" value="{{ author.color or '#ff0000' }}" aria-describedby="color-help" aria-invalid="{{ 'true' if 'color' in error_fields else 'false' }}" class="block w-full rounded-md border border-slate-400 p-3">
+                    <span id="color-help" class="text-sm">Couleur hexadécimale, par exemple #ff0000. Cette couleur est celle de la page de l’auteur, pas du thème personnel de l’admin.</span>
+                </label>
+                <div class="mb-6">
+                    <p class="font-bold">Photo *</p>
+                    <p class="text-sm">Une photo est obligatoire. Pour la modifier, sélectionnez une nouvelle image.</p>
+                    {{ input_file.field(author.image) }}
+                </div>
+                <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+                    <button type="submit" class="bg-blue-700 hocus:bg-blue-950 text-white rounded-2xl px-4 py-3">Enregistrer</button>
+                    <button type="reset" class="bg-neutral-100 hocus:bg-neutral-200 rounded-2xl px-4 py-3">Réinitialiser</button>
+                    <a href="{{ admin_url }}/auteurs" class="text-blue-700 hocus:underline px-4 py-3 text-center">Retour aux auteurs</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

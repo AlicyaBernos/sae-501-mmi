@@ -1,0 +1,64 @@
+{% extends "layouts/back-end/base.njk" %}
+{% set active_menu_item = "authors" %}
+{% import "components/back-end/list-actions.njk" as list_actions %}
+{% import "components/back-end/pagination.njk" as pagination with context %}
+
+{% block title %}Liste des auteurs{% endblock %}
+{% block head_tags %}
+    <link rel="icon" type="image/svg+xml" href="/images/wrench-screwdiver-favicon.svg">
+{% endblock %}
+
+{% block main %}
+    <div class="bg-white rounded-2xl shadow-md pb-6">
+        <header class="p-6 flex flex-col gap-4 @3xl/main:flex-row justify-between">
+            <div>
+                {% include "components/back-end/breadcrumb.njk" %}
+                <h2 class="text-3xl sm:text-4xl">Liste des auteurs</h2>
+                <p>{{ list_authors.count or 0 }} auteurs au total</p>
+            </div>
+            <a href="{{ admin_url }}/auteurs/add" class="bg-blue-700 hocus:bg-blue-950 text-white rounded-2xl px-4 py-3 text-center h-fit">Ajouter un auteur</a>
+        </header>
+        <div class="px-6">
+            {% for error in list_errors %}
+                <p role="alert" class="bg-red-100 text-red-800 rounded-lg p-3 mb-3">{{ error }}</p>
+            {% endfor %}
+            {% if messages.success %}
+                <p role="status" class="bg-green-100 text-green-800 rounded-lg p-3 mb-3" data-flash-message>{{ messages.success }}</p>
+            {% endif %}
+        </div>
+        <table class="w-full border-collapse">
+            <caption class="sr-only">Auteurs, coordonnées et actions</caption>
+            <thead>
+                <tr>
+                    <th scope="col" class="text-left p-6 border-b border-slate-200">Auteur</th>
+                    <th scope="col" class="text-left p-6 border-b border-slate-200">Adresse e-mail</th>
+                    <th scope="col" class="text-left p-6 border-b border-slate-200">Articles</th>
+                    <th scope="col" class="text-left p-6 border-b border-slate-200">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for author in list_authors.data %}
+                    {% set fullname = author.firstname ~ " " ~ author.lastname %}
+                    <tr class="even:bg-blue-50">
+                        <td data-label="Auteur" class="p-6 border-b border-slate-200">
+                            <a href="{{ admin_url }}/auteurs/{{ author._id }}" class="text-blue-700 hocus:underline break-words">{{ fullname }}</a>
+                        </td>
+                        <td data-label="Adresse e-mail" class="p-6 border-b border-slate-200 break-all">{{ author.email }}</td>
+                        <td data-label="Articles" class="p-6 border-b border-slate-200">{{ author.nb_articles }}</td>
+                        <td data-label="Actions" class="p-6 border-b border-slate-200">
+                            <div class="flex flex-wrap gap-4">
+                                {{ list_actions.edit(admin_url ~ "/auteurs/" ~ author._id, "Modifier " ~ fullname) }}
+                                {{ list_actions.delete(base_url ~ "/api/authors/" ~ author._id, fullname, "Supprimer " ~ fullname) }}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="p-6 text-center">Aucun auteur pour le moment.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <footer class="flex justify-between px-4 flex-col @3xl/main:flex-row relative items-center">
+            {{ pagination.item(list_authors, "authors") }}
+        </footer>
+    </div>
+{% endblock %}
